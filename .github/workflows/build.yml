@@ -1,0 +1,53 @@
+name: Kareland Android Build
+
+on:
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Zip'i ac
+        run: unzip -q Kareland-Android-Proje.zip
+
+      - name: Gettext kur
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends gettext
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Imza anahtari olustur
+        run: |
+          KS="$GITHUB_WORKSPACE/kareland.jks"
+          keytool -genkeypair -keystore "$KS" -storepass kareland123 \
+            -keypass kareland123 -alias kareland -keyalg RSA \
+            -keysize 2048 -validity 10000 -dname "CN=Kareland, C=TR"
+          {
+            echo "keystore=$KS"
+            echo "keystore.password=kareland123"
+            echo "key=kareland"
+            echo "key.password=kareland123"
+          } > luanti-master/android/local.properties
+
+      - name: APK derle
+        run: |
+          cd luanti-master/android
+          chmod +x gradlew
+          ./gradlew assembleRelease --no-daemon
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Kareland-arm64-v8a
+          path: luanti-master/android/app/build/outputs/apk/release/app-arm64-v8a-release.apk
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Kareland-armeabi-v7a
+          path: luanti-master/android/app/build/outputs/apk/release/app-armeabi-v7a-release.apk
