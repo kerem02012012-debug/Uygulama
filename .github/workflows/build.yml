@@ -10,8 +10,14 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
-      - name: Zip'i ac
-        run: unzip -q Kareland-Android-Proje.zip
+      - name: Zip'i bul ve ac
+        run: |
+          ZIP=$(find . -maxdepth 3 -iname "*.zip" | head -n 1)
+          echo "Bulunan zip: $ZIP"
+          if [ -z "$ZIP" ]; then echo "Depoda zip yok"; exit 1; fi
+          unzip -q "$ZIP"
+          ls -la
+          test -f luanti-master/android/gradlew
 
       - name: Gettext kur
         run: |
