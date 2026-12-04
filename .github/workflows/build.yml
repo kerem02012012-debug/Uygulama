@@ -29,6 +29,11 @@ jobs:
           distribution: temurin
           java-version: '17'
 
+      - name: Minify kapat
+        run: |
+          sed -i 's/minifyEnabled true/minifyEnabled false/' luanti-master/android/app/build.gradle
+          grep -n minifyEnabled luanti-master/android/app/build.gradle
+
       - name: Imza anahtari olustur
         run: |
           KS="$GITHUB_WORKSPACE/kareland.jks"
